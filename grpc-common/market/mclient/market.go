@@ -1,14 +1,13 @@
-// Code genemarketd by goctl. DO NOT EDIT.
-// Source: market.proto
+// Code scaffold aligned with the market.proto RPC contract.
 
 package mclient
 
 import (
 	"context"
-	"grpc-common/market/types/market"
 
 	"github.com/zeromicro/go-zero/zrpc"
 	"google.golang.org/grpc"
+	"grpc-common/market/types/market"
 )
 
 type (
@@ -35,21 +34,6 @@ type (
 	}
 )
 
-func (m *defaultMarket) FindCoinById(ctx context.Context, in *MarketReq, opts ...grpc.CallOption) (*Coin, error) {
-	client := market.NewMarketClient(m.cli.Conn())
-	return client.FindCoinById(ctx, in, opts...)
-}
-
-func (m *defaultMarket) FindExchangeCoinVisible(ctx context.Context, in *MarketReq, opts ...grpc.CallOption) (*ExchangeCoinRes, error) {
-	client := market.NewMarketClient(m.cli.Conn())
-	return client.FindExchangeCoinVisible(ctx, in, opts...)
-}
-
-func (m *defaultMarket) HistoryKline(ctx context.Context, in *MarketReq, opts ...grpc.CallOption) (*HistoryRes, error) {
-	client := market.NewMarketClient(m.cli.Conn())
-	return client.HistoryKline(ctx, in, opts...)
-}
-
 func NewMarket(cli zrpc.Client) Market {
 	return &defaultMarket{
 		cli: cli,
@@ -60,15 +44,33 @@ func (m *defaultMarket) FindSymbolThumbTrend(ctx context.Context, in *MarketReq,
 	client := market.NewMarketClient(m.cli.Conn())
 	return client.FindSymbolThumbTrend(ctx, in, opts...)
 }
+
 func (m *defaultMarket) FindSymbolInfo(ctx context.Context, in *MarketReq, opts ...grpc.CallOption) (*ExchangeCoin, error) {
 	client := market.NewMarketClient(m.cli.Conn())
 	return client.FindSymbolInfo(ctx, in, opts...)
 }
+
 func (m *defaultMarket) FindCoinInfo(ctx context.Context, in *MarketReq, opts ...grpc.CallOption) (*Coin, error) {
 	client := market.NewMarketClient(m.cli.Conn())
 	return client.FindCoinInfo(ctx, in, opts...)
 }
+
 func (m *defaultMarket) FindAllCoin(ctx context.Context, in *MarketReq, opts ...grpc.CallOption) (*CoinList, error) {
 	client := market.NewMarketClient(m.cli.Conn())
 	return client.FindAllCoin(ctx, in, opts...)
+}
+
+func (m *defaultMarket) HistoryKline(ctx context.Context, in *MarketReq, opts ...grpc.CallOption) (*HistoryRes, error) {
+	client := market.NewMarketClient(m.cli.Conn())
+	return client.HistoryKline(ctx, in, opts...)
+}
+
+func (m *defaultMarket) FindExchangeCoinVisible(ctx context.Context, in *MarketReq, opts ...grpc.CallOption) (*ExchangeCoinRes, error) {
+	client := market.NewMarketClient(m.cli.Conn())
+	return client.FindExchangeCoinVisible(ctx, in, opts...)
+}
+
+func (m *defaultMarket) FindCoinById(ctx context.Context, in *MarketReq, opts ...grpc.CallOption) (*Coin, error) {
+	client := market.NewMarketClient(m.cli.Conn())
+	return client.FindCoinById(ctx, in, opts...)
 }

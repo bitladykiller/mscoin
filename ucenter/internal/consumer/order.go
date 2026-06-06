@@ -5,13 +5,13 @@ import (
 	"encoding/json"
 	"fmt"
 	"github.com/zeromicro/go-zero/core/logx"
-	"github.com/zeromicro/go-zero/core/stores/redis"
 	"grpc-common/exchange/eclient"
 	"grpc-common/exchange/types/order"
 	"mscoin-common/enum"
 	"mscoin-common/msdb"
 	"mscoin-common/msdb/tran"
 	"mscoin-common/op"
+	"mscoin-common/redisx"
 	"time"
 	"ucenter/internal/database"
 	"ucenter/internal/domain"
@@ -27,7 +27,7 @@ type OrderAdd struct {
 	CoinSymbol string  `json:"coinSymbol"`
 }
 
-func ExchangeOrderAdd(redisCli *redis.Redis, cli *database.KafkaClient, orderRpc eclient.Order, db *msdb.MsDB) {
+func ExchangeOrderAdd(redisCli *redisx.Client, cli *database.KafkaClient, orderRpc eclient.Order, db *msdb.MsDB) {
 	//exchange rpc kafka cli
 	for {
 		kafkaData := cli.Read()
@@ -58,7 +58,7 @@ func ExchangeOrderAdd(redisCli *redis.Redis, cli *database.KafkaClient, orderRpc
 			logx.Error("orderId :" + orderId + " 已经被操作过了")
 			continue
 		}
-		lock := redis.NewRedisLock(redisCli, "exchange_order::"+fmt.Sprintf("%d::%s", orderAdd.UserId, orderId))
+		lock := redisx.NewRedisLock(redisCli, "exchange_order::"+fmt.Sprintf("%d::%s", orderAdd.UserId, orderId))
 		acquire, err := lock.Acquire()
 		if err != nil {
 			logx.Error(err)
@@ -175,7 +175,7 @@ var TypeMap = enum.Enum{
 	LimitPrice:  "LIMIT_PRICE",
 }
 
-func ExchangeOrderComplete(redisCli *redis.Redis, cli *database.KafkaClient, db *msdb.MsDB) {
+func ExchangeOrderComplete(redisCli *redisx.Client, cli *database.KafkaClient, db *msdb.MsDB) {
 	//先接收消息
 	for {
 		kafkaData := cli.Read()
@@ -189,7 +189,7 @@ func ExchangeOrderComplete(redisCli *redis.Redis, cli *database.KafkaClient, db 
 		}
 		logx.Info("收到exchange_order_complete_update_success 消息成功:" + order.OrderId)
 		walletDomain := domain.NewMemberWalletDomain(db, nil, nil)
-		lock := redis.NewRedisLock(redisCli, fmt.Sprintf("order_complete_update_wallet::%d", order.MemberId))
+		lock := redisx.NewRedisLock(redisCli, fmt.Sprintf("order_complete_update_wallet::%d", order.MemberId))
 		acquire, err := lock.Acquire()
 		if err != nil {
 			logx.Error(err)

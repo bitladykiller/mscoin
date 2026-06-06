@@ -20,8 +20,8 @@ dist
 coverage.out
 *.test
 *.exe
+.codegen
 
 # Local caches
 tmp
 .tmp
-

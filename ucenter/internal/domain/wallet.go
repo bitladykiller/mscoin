@@ -4,11 +4,11 @@ import (
 	"context"
 	"errors"
 	"github.com/jinzhu/copier"
-	"github.com/zeromicro/go-zero/core/stores/cache"
 	"grpc-common/market/mclient"
 	"mscoin-common/msdb"
 	"mscoin-common/msdb/tran"
 	"mscoin-common/op"
+	"mscoin-common/redisx"
 	"mscoin-common/tools"
 	"ucenter/internal/dao"
 	"ucenter/internal/model"
@@ -19,7 +19,7 @@ type MemberWalletDomain struct {
 	memberWalletRepo repo.MemberWalletRepo
 	transaction      tran.Transaction
 	marketRpc        mclient.Market
-	redisCache       cache.Cache
+	redisCache       *redisx.Client
 }
 
 func (d *MemberWalletDomain) FindWalletBySymbol(ctx context.Context, id int64, name string, coin *mclient.Coin) (*model.MemberWalletCoin, error) {
@@ -148,7 +148,7 @@ func (d *MemberWalletDomain) FindByAddress(ctx context.Context, address string) 
 	return d.memberWalletRepo.FindByAddress(ctx, address)
 }
 
-func NewMemberWalletDomain(db *msdb.MsDB, marketRpc mclient.Market, redisCache cache.Cache) *MemberWalletDomain {
+func NewMemberWalletDomain(db *msdb.MsDB, marketRpc mclient.Market, redisCache *redisx.Client) *MemberWalletDomain {
 	return &MemberWalletDomain{
 		memberWalletRepo: dao.NewMemberWalletDao(db),
 		transaction:      tran.NewTransaction(db.Conn),

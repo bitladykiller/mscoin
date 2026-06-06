@@ -30,8 +30,7 @@ func main() {
 	defer server.Stop()
 
 	ctx := svc.NewServiceContext(c)
-	router := handler.NewRouters(server, c.Prefix)
-	handler.RegisterHandlers(router, ctx)
+	handler.RegisterHandlers(server, ctx)
 
 	group := service.NewServiceGroup()
 	group.Add(server)

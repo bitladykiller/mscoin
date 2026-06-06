@@ -2,8 +2,8 @@ package logic
 
 import (
 	"encoding/json"
-	"github.com/zeromicro/go-zero/core/stores/cache"
 	"log"
+	"mscoin-common/redisx"
 	"mscoin-common/tools"
 	"sync"
 	"time"
@@ -12,7 +12,7 @@ import (
 type Rate struct {
 	wg sync.WaitGroup
 	c  OkxConfig
-	ch cache.Cache
+	ch *redisx.Client
 }
 
 func (r *Rate) Do() {
@@ -61,7 +61,7 @@ func (r *Rate) CnyUsdRate() {
 	r.wg.Done()
 }
 
-func NewRate(c OkxConfig, cache2 cache.Cache) *Rate {
+func NewRate(c OkxConfig, cache2 *redisx.Client) *Rate {
 	return &Rate{
 		c:  c,
 		ch: cache2,

@@ -1,79 +1,47 @@
 package handler
 
 import (
-	"github.com/zeromicro/go-zero/rest"
 	"net/http"
+
+	"market-api/internal/svc"
+
+	"github.com/zeromicro/go-zero/rest"
 )
 
-type Routers struct {
-	server      *rest.Server
-	middlewares []rest.Middleware
-	prefix      string
-}
-
-func NewRouters(server *rest.Server, prefix string) *Routers {
-	return &Routers{
-		server: server,
-		prefix: prefix,
-	}
-}
-
-func (r *Routers) Get(path string, handlerFunc http.HandlerFunc) {
-	r.server.AddRoutes(
-		rest.WithMiddlewares(
-			r.middlewares,
-			rest.Route{
-				Method:  http.MethodGet,
-				Path:    path,
-				Handler: handlerFunc,
-			},
-		),
-		rest.WithPrefix(r.prefix),
-	)
-}
-
-func (r *Routers) Post(path string, handlerFunc http.HandlerFunc) {
-	r.server.AddRoutes(
-		rest.WithMiddlewares(
-			r.middlewares,
-			rest.Route{
+func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
+	server.AddRoutes(
+		[]rest.Route{
+			{
 				Method:  http.MethodPost,
-				Path:    path,
-				Handler: handlerFunc,
+				Path:    "/coin-info",
+				Handler: CoinInfoHandler(serverCtx),
 			},
-		),
-		rest.WithPrefix(r.prefix),
-	)
-}
-
-func (r *Routers) GetNoPrefix(path string, handlerFunc http.HandlerFunc) {
-	r.server.AddRoutes(
-		rest.WithMiddlewares(
-			r.middlewares,
-			rest.Route{
-				Method:  http.MethodGet,
-				Path:    path,
-				Handler: handlerFunc,
-			},
-		),
-	)
-}
-
-func (r *Routers) PostNoPrefix(path string, handlerFunc http.HandlerFunc) {
-	r.server.AddRoutes(
-		rest.WithMiddlewares(
-			r.middlewares,
-			rest.Route{
+			{
 				Method:  http.MethodPost,
-				Path:    path,
-				Handler: handlerFunc,
+				Path:    "/exchange-rate/usd/:unit",
+				Handler: UsdRateHandler(serverCtx),
 			},
-		),
+			{
+				Method:  http.MethodGet,
+				Path:    "/history",
+				Handler: HistoryHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodPost,
+				Path:    "/symbol-info",
+				Handler: SymbolInfoHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodPost,
+				Path:    "/symbol-thumb",
+				Handler: SymbolThumbHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodPost,
+				Path:    "/symbol-thumb-trend",
+				Handler: SymbolThumbTrendHandler(serverCtx),
+			},
+		},
+		rest.WithPrefix("/market"),
 	)
-}
-func (r *Routers) Group() *Routers {
-	return &Routers{
-		server: r.server,
-		prefix: r.prefix,
-	}
 }

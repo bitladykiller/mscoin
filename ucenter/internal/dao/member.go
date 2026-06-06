@@ -2,44 +2,37 @@ package dao
 
 import (
 	"context"
-	"gorm.io/gorm"
+	"github.com/jmoiron/sqlx"
 	"mscoin-common/msdb"
-	"mscoin-common/msdb/gorms"
 	"ucenter/internal/model"
 )
 
 type MemberDao struct {
-	conn *gorms.GormConn
+	db *msdb.MsDB
 }
 
 func (m *MemberDao) FindMemberById(ctx context.Context, memberId int64) (mem *model.Member, err error) {
-	session := m.conn.Session(ctx)
-	err = session.Model(&model.Member{}).Where("id=?", memberId).Take(&mem).Error
-	if err != nil && err == gorm.ErrRecordNotFound {
+	mem = &model.Member{}
+	err = sqlx.GetContext(ctx, m.db.Conn, mem, "SELECT * FROM member WHERE id=? LIMIT 1", memberId)
+	if msdb.IsNotFound(err) {
 		return nil, nil
 	}
 	return
 }
 
 func (m *MemberDao) UpdateLoginCount(ctx context.Context, id int64, step int) error {
-	session := m.conn.Session(ctx)
-	//login_count = login_count+1
-	err := session.Exec("update member set login_count = login_count+? where id=?", step, id).Error
+	_, err := m.db.Conn.ExecContext(ctx, "UPDATE member SET login_count = login_count + ? WHERE id = ?", step, id)
 	return err
 }
 
 func (m *MemberDao) Save(ctx context.Context, mem *model.Member) error {
-	session := m.conn.Session(ctx)
-	err := session.Save(mem).Error
-	return err
+	return msdb.Save(ctx, m.db.Conn, "member", mem)
 }
 
 func (m *MemberDao) FindByPhone(ctx context.Context, phone string) (mem *model.Member, err error) {
-	session := m.conn.Session(ctx)
-	err = session.Model(&model.Member{}).
-		Where("mobile_phone=?", phone).Limit(1).
-		Take(&mem).Error
-	if err == gorm.ErrRecordNotFound {
+	mem = &model.Member{}
+	err = sqlx.GetContext(ctx, m.db.Conn, mem, "SELECT * FROM member WHERE mobile_phone=? LIMIT 1", phone)
+	if msdb.IsNotFound(err) {
 		return nil, nil
 	}
 	return mem, err
@@ -47,6 +40,6 @@ func (m *MemberDao) FindByPhone(ctx context.Context, phone string) (mem *model.M
 
 func NewMemberDao(db *msdb.MsDB) *MemberDao {
 	return &MemberDao{
-		conn: gorms.New(db.Conn),
+		db: db,
 	}
 }

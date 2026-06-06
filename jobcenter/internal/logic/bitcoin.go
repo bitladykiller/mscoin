@@ -4,12 +4,12 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"github.com/zeromicro/go-zero/core/stores/cache"
 	"grpc-common/ucenter/types/asset"
 	"grpc-common/ucenter/ucclient"
 	"jobcenter/internal/database"
 	"jobcenter/internal/domain"
 	"log"
+	"mscoin-common/redisx"
 	"mscoin-common/tools"
 	"sync"
 )
@@ -19,7 +19,7 @@ type BitCoinConfig struct {
 }
 type BitCoin struct {
 	wg            sync.WaitGroup
-	ch            cache.Cache
+	ch            *redisx.Client
 	assetRpc      ucclient.Asset
 	bitCoinDomain *domain.BitCoinDomain
 	queueDomain   *domain.QueueDomain
@@ -315,7 +315,7 @@ func (b *BitCoin) getRawTransaction(txId, addr string) (*RawTransaction, error) 
 	return &result.Result, nil
 }
 
-func NewBitCoin(ch cache.Cache, assetRpc ucclient.Asset, client *database.MongoClient, kafkaClient *database.KafkaClient) *BitCoin {
+func NewBitCoin(ch *redisx.Client, assetRpc ucclient.Asset, client *database.MongoClient, kafkaClient *database.KafkaClient) *BitCoin {
 	return &BitCoin{
 		ch:            ch,
 		assetRpc:      assetRpc,

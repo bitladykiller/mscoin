@@ -8,7 +8,6 @@ import (
 
 type Config struct {
 	rest.RestConf
-	Prefix      string
 	ExchangeRpc zrpc.RpcClientConf
 	Kafka       database.KafkaConfig
 	JWT         AuthConfig

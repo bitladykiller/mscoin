@@ -2,45 +2,36 @@ package dao
 
 import (
 	"context"
+	"github.com/jmoiron/sqlx"
 	"mscoin-common/msdb"
-	"mscoin-common/msdb/gorms"
 	"ucenter/internal/model"
 )
 
 type WithdrawRecordDao struct {
-	conn *gorms.GormConn
+	db *msdb.MsDB
 }
 
 func (m *WithdrawRecordDao) FindByUserId(ctx context.Context, userId int64, page int64, pageSize int64) (list []*model.WithdrawRecord, total int64, err error) {
-	session := m.conn.Session(ctx)
 	offset := (page - 1) * pageSize
-	err = session.Model(&model.WithdrawRecord{}).
-		Where("member_id=?", userId).
-		Limit(int(pageSize)).
-		Offset(int(offset)).Find(&list).Error
-	err = session.Model(&model.WithdrawRecord{}).
-		Where("member_id=?", userId).
-		Count(&total).Error
+	err = sqlx.SelectContext(ctx, m.db.Conn, &list, "SELECT * FROM withdraw_record WHERE member_id=? LIMIT ? OFFSET ?", userId, pageSize, offset)
+	if err != nil {
+		return
+	}
+	err = sqlx.GetContext(ctx, m.db.Conn, &total, "SELECT COUNT(*) FROM withdraw_record WHERE member_id=?", userId)
 	return
 }
 
 func (m *WithdrawRecordDao) UpdateSuccess(ctx context.Context, record model.WithdrawRecord) error {
-	session := m.conn.Session(ctx)
-	err := session.Model(&model.WithdrawRecord{}).
-		Where("id=?", record.Id).
-		Updates(map[string]any{"transaction_number": record.TransactionNumber, "status": record.Status, "deal_time": record.DealTime}).
-		Error
+	_, err := m.db.Conn.ExecContext(ctx, "UPDATE withdraw_record SET transaction_number=?, status=?, deal_time=? WHERE id=?", record.TransactionNumber, record.Status, record.DealTime, record.Id)
 	return err
 }
 
 func (m *WithdrawRecordDao) Save(ctx context.Context, record *model.WithdrawRecord) error {
-	session := m.conn.Session(ctx)
-	err := session.Save(record).Error
-	return err
+	return msdb.Save(ctx, m.db.Conn, "withdraw_record", record)
 }
 
 func NewWithdrawRecordDao(db *msdb.MsDB) *WithdrawRecordDao {
 	return &WithdrawRecordDao{
-		conn: gorms.New(db.Conn),
+		db: db,
 	}
 }

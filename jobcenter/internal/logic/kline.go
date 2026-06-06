@@ -2,10 +2,10 @@ package logic
 
 import (
 	"encoding/json"
-	"github.com/zeromicro/go-zero/core/stores/cache"
 	"jobcenter/internal/database"
 	"jobcenter/internal/domain"
 	"log"
+	"mscoin-common/redisx"
 	"mscoin-common/tools"
 	"strings"
 	"sync"
@@ -30,7 +30,7 @@ type Kline struct {
 	c           OkxConfig
 	klineDomain *domain.KlineDomain
 	queueDomain *domain.QueueDomain
-	ch          cache.Cache
+	ch          *redisx.Client
 }
 
 func (k *Kline) Do(period string) {
@@ -84,7 +84,7 @@ func (k *Kline) getKlineData(instId string, symbol string, period string) {
 	log.Println("==================End====================")
 }
 
-func NewKline(c OkxConfig, mongoClient *database.MongoClient, kafkaCli *database.KafkaClient, cache2 cache.Cache) *Kline {
+func NewKline(c OkxConfig, mongoClient *database.MongoClient, kafkaCli *database.KafkaClient, cache2 *redisx.Client) *Kline {
 	return &Kline{
 		c:           c,
 		klineDomain: domain.NewKlineDomain(mongoClient),

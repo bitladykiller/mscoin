@@ -1,6 +1,8 @@
-go 1.20
+go 1.26.3
 
 use (
+	./exchange
+	./exchange-api
 	./grpc-common
 	./jobcenter
 	./market
@@ -8,6 +10,4 @@ use (
 	./mscoin-common
 	./ucenter
 	./ucenter-api
-	./exchange-api
-	./exchange
 )

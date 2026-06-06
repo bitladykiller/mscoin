@@ -2,25 +2,22 @@ package dao
 
 import (
 	"context"
+	"github.com/jmoiron/sqlx"
 	"mscoin-common/msdb"
-	"mscoin-common/msdb/gorms"
 	"ucenter/internal/model"
 )
 
 type MemberAddressDao struct {
-	conn *gorms.GormConn
+	db *msdb.MsDB
 }
 
 func (m *MemberAddressDao) FindByMemIdAndCoinId(ctx context.Context, memId int64, coinId int64) (list []*model.MemberAddress, err error) {
-	session := m.conn.Session(ctx)
-	err = session.Model(&model.MemberAddress{}).
-		Where("member_id=? and coin_id=?", memId, coinId).
-		Find(&list).Error
+	err = sqlx.SelectContext(ctx, m.db.Conn, &list, "SELECT * FROM member_address WHERE member_id=? AND coin_id=?", memId, coinId)
 	return
 }
 
 func NewMemberAddressDao(db *msdb.MsDB) *MemberAddressDao {
 	return &MemberAddressDao{
-		conn: gorms.New(db.Conn),
+		db: db,
 	}
 }

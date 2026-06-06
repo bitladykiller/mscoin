@@ -1,10 +1,10 @@
-// Code geneorderd by goctl. DO NOT EDIT.
-// Source: order.proto
+// Code scaffold aligned with the order.proto RPC contract.
 
 package eclient
 
 import (
 	"context"
+
 	"github.com/zeromicro/go-zero/zrpc"
 	"google.golang.org/grpc"
 	"grpc-common/exchange/types/order"
@@ -30,33 +30,33 @@ type (
 	}
 )
 
-func (d *defaultOrder) Add(ctx context.Context, in *OrderReq, opts ...grpc.CallOption) (*AddOrderRes, error) {
-	client := order.NewOrderClient(d.cli.Conn())
-	return client.Add(ctx, in, opts...)
-}
-
-func (d *defaultOrder) FindByOrderId(ctx context.Context, in *OrderReq, opts ...grpc.CallOption) (*ExchangeOrderOrigin, error) {
-	client := order.NewOrderClient(d.cli.Conn())
-	return client.FindByOrderId(ctx, in, opts...)
-}
-
-func (d *defaultOrder) CancelOrder(ctx context.Context, in *OrderReq, opts ...grpc.CallOption) (*CancelOrderRes, error) {
-	client := order.NewOrderClient(d.cli.Conn())
-	return client.CancelOrder(ctx, in, opts...)
-}
-
-func (d *defaultOrder) FindOrderHistory(ctx context.Context, in *OrderReq, opts ...grpc.CallOption) (*OrderRes, error) {
-	client := order.NewOrderClient(d.cli.Conn())
-	return client.FindOrderHistory(ctx, in, opts...)
-}
-
-func (d *defaultOrder) FindOrderCurrent(ctx context.Context, in *OrderReq, opts ...grpc.CallOption) (*OrderRes, error) {
-	client := order.NewOrderClient(d.cli.Conn())
-	return client.FindOrderCurrent(ctx, in, opts...)
-}
-
 func NewOrder(cli zrpc.Client) Order {
 	return &defaultOrder{
 		cli: cli,
 	}
+}
+
+func (m *defaultOrder) FindOrderHistory(ctx context.Context, in *OrderReq, opts ...grpc.CallOption) (*OrderRes, error) {
+	client := order.NewOrderClient(m.cli.Conn())
+	return client.FindOrderHistory(ctx, in, opts...)
+}
+
+func (m *defaultOrder) FindOrderCurrent(ctx context.Context, in *OrderReq, opts ...grpc.CallOption) (*OrderRes, error) {
+	client := order.NewOrderClient(m.cli.Conn())
+	return client.FindOrderCurrent(ctx, in, opts...)
+}
+
+func (m *defaultOrder) Add(ctx context.Context, in *OrderReq, opts ...grpc.CallOption) (*AddOrderRes, error) {
+	client := order.NewOrderClient(m.cli.Conn())
+	return client.Add(ctx, in, opts...)
+}
+
+func (m *defaultOrder) FindByOrderId(ctx context.Context, in *OrderReq, opts ...grpc.CallOption) (*ExchangeOrderOrigin, error) {
+	client := order.NewOrderClient(m.cli.Conn())
+	return client.FindByOrderId(ctx, in, opts...)
+}
+
+func (m *defaultOrder) CancelOrder(ctx context.Context, in *OrderReq, opts ...grpc.CallOption) (*CancelOrderRes, error) {
+	client := order.NewOrderClient(m.cli.Conn())
+	return client.CancelOrder(ctx, in, opts...)
 }

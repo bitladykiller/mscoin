@@ -1,53 +1,87 @@
 package handler
 
 import (
-	"github.com/zeromicro/go-zero/rest"
 	"net/http"
+
+	"ucenter-api/internal/svc"
+
+	"github.com/zeromicro/go-zero/rest"
 )
 
-type Routers struct {
-	server      *rest.Server
-	middlewares []rest.Middleware
-}
+func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
+	server.AddRoutes([]rest.Route{
+		{
+			Method:  http.MethodPost,
+			Path:    "/uc/check/login",
+			Handler: CheckLoginRoute(serverCtx),
+		},
+		{
+			Method:  http.MethodPost,
+			Path:    "/uc/login",
+			Handler: LoginRoute(serverCtx),
+		},
+		{
+			Method:  http.MethodPost,
+			Path:    "/uc/mobile/code",
+			Handler: RegisterCodeHandler(serverCtx),
+		},
+		{
+			Method:  http.MethodPost,
+			Path:    "/uc/register/phone",
+			Handler: RegisterHandlerFunc(serverCtx),
+		},
+	})
 
-func NewRouters(server *rest.Server) *Routers {
-	return &Routers{
-		server: server,
-	}
-}
-
-func (r *Routers) Get(path string, handlerFunc http.HandlerFunc) {
-	r.server.AddRoutes(
+	server.AddRoutes(
 		rest.WithMiddlewares(
-			r.middlewares,
-			rest.Route{
-				Method:  http.MethodGet,
-				Path:    path,
-				Handler: handlerFunc,
-			},
+			[]rest.Middleware{serverCtx.Auth},
+			[]rest.Route{
+				{
+					Method:  http.MethodPost,
+					Path:    "/uc/approve/security/setting",
+					Handler: SecuritySettingHandler(serverCtx),
+				},
+				{
+					Method:  http.MethodPost,
+					Path:    "/uc/asset/transaction/all",
+					Handler: FindTransactionHandler(serverCtx),
+				},
+				{
+					Method:  http.MethodPost,
+					Path:    "/uc/asset/wallet",
+					Handler: FindWalletHandler(serverCtx),
+				},
+				{
+					Method:  http.MethodPost,
+					Path:    "/uc/asset/wallet/:coinName",
+					Handler: FindWalletBySymbolHandler(serverCtx),
+				},
+				{
+					Method:  http.MethodPost,
+					Path:    "/uc/asset/wallet/reset-address",
+					Handler: ResetAddressHandler(serverCtx),
+				},
+				{
+					Method:  http.MethodPost,
+					Path:    "/uc/mobile/withdraw/code",
+					Handler: SendWithdrawCodeHandler(serverCtx),
+				},
+				{
+					Method:  http.MethodPost,
+					Path:    "/uc/withdraw/apply/code",
+					Handler: WithdrawCodeHandler(serverCtx),
+				},
+				{
+					Method:  http.MethodPost,
+					Path:    "/uc/withdraw/record",
+					Handler: WithdrawRecordHandler(serverCtx),
+				},
+				{
+					Method:  http.MethodPost,
+					Path:    "/uc/withdraw/support/coin/info",
+					Handler: QueryWithdrawCoinHandler(serverCtx),
+				},
+			}...,
 		),
 	)
-}
-
-func (r *Routers) Post(path string, handlerFunc http.HandlerFunc) {
-	r.server.AddRoutes(
-		rest.WithMiddlewares(
-			r.middlewares,
-			rest.Route{
-				Method:  http.MethodPost,
-				Path:    path,
-				Handler: handlerFunc,
-			},
-		),
-	)
-}
-
-func (r *Routers) Group() *Routers {
-	return &Routers{
-		server: r.server,
-	}
-}
-
-func (r *Routers) Use(middle ...rest.Middleware) {
-	r.middlewares = append(r.middlewares, middle...)
 }

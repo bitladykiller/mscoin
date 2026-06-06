@@ -2,8 +2,8 @@ package consumer
 
 import (
 	"encoding/json"
-	"github.com/zeromicro/go-zero/core/stores/redis"
 	"mscoin-common/msdb"
+	"mscoin-common/redisx"
 	"time"
 	"ucenter/internal/database"
 	"ucenter/internal/domain"
@@ -17,7 +17,7 @@ type BitCoinTransactionResult struct {
 	Symbol  string  `json:"symbol"`
 }
 
-func BitCoinTransaction(redisCli *redis.Redis, kafkaCli *database.KafkaClient, db *msdb.MsDB) {
+func BitCoinTransaction(redisCli *redisx.Client, kafkaCli *database.KafkaClient, db *msdb.MsDB) {
 	for {
 		kafkaData := kafkaCli.Read()
 		var bt BitCoinTransactionResult

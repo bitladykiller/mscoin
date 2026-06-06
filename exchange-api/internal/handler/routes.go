@@ -1,83 +1,35 @@
 package handler
 
 import (
-	"github.com/zeromicro/go-zero/rest"
 	"net/http"
+
+	"exchange-api/internal/svc"
+
+	"github.com/zeromicro/go-zero/rest"
 )
 
-type Routers struct {
-	server      *rest.Server
-	middlewares []rest.Middleware
-	prefix      string
-}
-
-func NewRouters(server *rest.Server, prefix string) *Routers {
-	return &Routers{
-		server: server,
-		prefix: prefix,
-	}
-}
-
-func (r *Routers) Get(path string, handlerFunc http.HandlerFunc) {
-	r.server.AddRoutes(
+func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
+	server.AddRoutes(
 		rest.WithMiddlewares(
-			r.middlewares,
-			rest.Route{
-				Method:  http.MethodGet,
-				Path:    path,
-				Handler: handlerFunc,
-			},
+			[]rest.Middleware{serverCtx.Auth},
+			[]rest.Route{
+				{
+					Method:  http.MethodPost,
+					Path:    "/order/add",
+					Handler: AddHandler(serverCtx),
+				},
+				{
+					Method:  http.MethodPost,
+					Path:    "/order/current",
+					Handler: CurrentHandler(serverCtx),
+				},
+				{
+					Method:  http.MethodPost,
+					Path:    "/order/history",
+					Handler: HistoryHandler(serverCtx),
+				},
+			}...,
 		),
-		rest.WithPrefix(r.prefix),
+		rest.WithPrefix("/exchange"),
 	)
-}
-
-func (r *Routers) Post(path string, handlerFunc http.HandlerFunc) {
-	r.server.AddRoutes(
-		rest.WithMiddlewares(
-			r.middlewares,
-			rest.Route{
-				Method:  http.MethodPost,
-				Path:    path,
-				Handler: handlerFunc,
-			},
-		),
-		rest.WithPrefix(r.prefix),
-	)
-}
-
-func (r *Routers) GetNoPrefix(path string, handlerFunc http.HandlerFunc) {
-	r.server.AddRoutes(
-		rest.WithMiddlewares(
-			r.middlewares,
-			rest.Route{
-				Method:  http.MethodGet,
-				Path:    path,
-				Handler: handlerFunc,
-			},
-		),
-	)
-}
-
-func (r *Routers) PostNoPrefix(path string, handlerFunc http.HandlerFunc) {
-	r.server.AddRoutes(
-		rest.WithMiddlewares(
-			r.middlewares,
-			rest.Route{
-				Method:  http.MethodPost,
-				Path:    path,
-				Handler: handlerFunc,
-			},
-		),
-	)
-}
-func (r *Routers) Group() *Routers {
-	return &Routers{
-		server: r.server,
-		prefix: r.prefix,
-	}
-}
-
-func (r *Routers) Use(middle ...rest.Middleware) {
-	r.middlewares = append(r.middlewares, middle...)
 }

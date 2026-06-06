@@ -1,28 +1,30 @@
 package tran
 
 import (
-	"gorm.io/gorm"
+	"context"
+	"github.com/jmoiron/sqlx"
 	"mscoin-common/msdb"
-	"mscoin-common/msdb/gorms"
 )
 
 type TransactionImpl struct {
-	conn msdb.DbConn
+	db *sqlx.DB
 }
 
 func (t *TransactionImpl) Action(f func(conn msdb.DbConn) error) error {
-	t.conn.Begin()
-	err := f(t.conn)
+	tx, err := t.db.BeginTxx(context.Background(), nil)
 	if err != nil {
-		t.conn.Rollback()
 		return err
 	}
-	t.conn.Commit()
-	return nil
+	err = f(tx)
+	if err != nil {
+		_ = tx.Rollback()
+		return err
+	}
+	return tx.Commit()
 }
 
-func NewTransaction(db *gorm.DB) *TransactionImpl {
+func NewTransaction(db *sqlx.DB) *TransactionImpl {
 	return &TransactionImpl{
-		conn: gorms.New(db),
+		db: db,
 	}
 }

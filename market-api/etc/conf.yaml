@@ -1,7 +1,6 @@
 Name: market-api
 Host: 127.0.0.1
 Port: 8889
-Prefix: "/market"
 MarketRpc:
   Etcd:
     Hosts:

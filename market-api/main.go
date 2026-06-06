@@ -35,8 +35,8 @@ func main() {
 	defer server.Stop()
 
 	ctx := svc.NewServiceContext(c, wsServer)
-	router := handler.NewRouters(server, c.Prefix)
-	handler.RegisterHandlers(router, ctx)
+	handler.RegisterHandlers(server, ctx)
+	handler.RegisterWebsocketRoutes(server)
 
 	group := service.NewServiceGroup()
 	group.Add(server)

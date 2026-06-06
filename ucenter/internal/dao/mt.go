@@ -2,21 +2,19 @@ package dao
 
 import (
 	"context"
-	"gorm.io/gorm"
+	"github.com/jmoiron/sqlx"
 	"mscoin-common/msdb"
-	"mscoin-common/msdb/gorms"
 	"mscoin-common/tools"
+	"strings"
 	"ucenter/internal/model"
 )
 
 type MemberTransactionDao struct {
-	conn *gorms.GormConn
+	db *msdb.MsDB
 }
 
 func (d *MemberTransactionDao) Save(ctx context.Context, transaction *model.MemberTransaction) error {
-	session := d.conn.Session(ctx)
-	err := session.Save(&transaction).Error
-	return err
+	return msdb.Save(ctx, d.db.Conn, "member_transaction", transaction)
 }
 
 func (d *MemberTransactionDao) FindByAmountAndTime(
@@ -24,11 +22,9 @@ func (d *MemberTransactionDao) FindByAmountAndTime(
 	address string,
 	value float64,
 	time int64) (mt *model.MemberTransaction, err error) {
-	session := d.conn.Session(ctx)
-	err = session.Model(&model.MemberTransaction{}).
-		Where("address=? and amount=? and create_time=?", address, value, time).
-		Limit(1).Take(&mt).Error
-	if err == gorm.ErrRecordNotFound {
+	mt = &model.MemberTransaction{}
+	err = sqlx.GetContext(ctx, d.db.Conn, mt, "SELECT * FROM member_transaction WHERE address=? AND amount=? AND create_time=? LIMIT 1", address, value, time)
+	if msdb.IsNotFound(err) {
 		return nil, nil
 	}
 	return
@@ -43,27 +39,35 @@ func (d *MemberTransactionDao) FindTransaction(
 	endTime string,
 	symbol string,
 	transactionType string) (list []*model.MemberTransaction, total int64, err error) {
-	session := d.conn.Session(ctx)
-	db := session.Model(&model.MemberTransaction{}).Where("member_id=?", memberId)
+	where := []string{"member_id=?"}
+	args := []any{memberId}
 	if transactionType != "" {
-		db.Where("type=?", tools.ToInt64(transactionType))
+		where = append(where, "`type`=?")
+		args = append(args, tools.ToInt64(transactionType))
 	}
 	if startTime != "" && endTime != "" {
 		sTime := tools.ToMill(startTime)
 		eTime := tools.ToMill(endTime)
-		db.Where("create_time >= ? and create_time <= ?", sTime, eTime)
+		where = append(where, "create_time >= ? AND create_time <= ?")
+		args = append(args, sTime, eTime)
 	}
 	if symbol != "" {
-		db.Where("symbol=?", symbol)
+		where = append(where, "symbol=?")
+		args = append(args, symbol)
 	}
+	whereSQL := strings.Join(where, " AND ")
 	offset := (pageNo - 1) * pageSize
-	db.Count(&total)
-	db.Order("create_time desc").Offset(offset).Limit(pageSize)
-	err = db.Find(&list).Error
+	countQuery := "SELECT COUNT(*) FROM member_transaction WHERE " + whereSQL
+	if err = sqlx.GetContext(ctx, d.db.Conn, &total, countQuery, args...); err != nil {
+		return
+	}
+	listQuery := "SELECT * FROM member_transaction WHERE " + whereSQL + " ORDER BY create_time DESC LIMIT ? OFFSET ?"
+	args = append(args, pageSize, offset)
+	err = sqlx.SelectContext(ctx, d.db.Conn, &list, listQuery, args...)
 	return
 }
 func NewMemberTransactionDao(db *msdb.MsDB) *MemberTransactionDao {
 	return &MemberTransactionDao{
-		conn: gorms.New(db.Conn),
+		db: db,
 	}
 }

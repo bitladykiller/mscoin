@@ -2,16 +2,15 @@ package code_gen
 
 import (
 	"fmt"
-	"gorm.io/driver/mysql"
-	"gorm.io/gorm"
-	"gorm.io/gorm/logger"
+	_ "github.com/go-sql-driver/mysql"
+	"github.com/jmoiron/sqlx"
 	"log"
 	"os"
 	"strings"
 	"text/template"
 )
 
-func connectMysql() *gorm.DB {
+func connectMysql() *sqlx.DB {
 	//配置MySQL连接参数
 	username := "root"  //账号
 	password := "root"  //密码
@@ -19,10 +18,7 @@ func connectMysql() *gorm.DB {
 	port := 3309        //数据库端口
 	Dbname := "mscoin"  //数据库名
 	dsn := fmt.Sprintf("%s:%s@tcp(%s:%d)/%s?charset=utf8&parseTime=True&loc=Local", username, password, host, port, Dbname)
-	var err error
-	db, err := gorm.Open(mysql.Open(dsn), &gorm.Config{
-		Logger: logger.Default.LogMode(logger.Info),
-	})
+	db, err := sqlx.Connect("mysql", dsn)
 	if err != nil {
 		panic("连接数据库失败, error=" + err.Error())
 	}
@@ -55,7 +51,9 @@ func GenModel(table string, name string) {
 func GenStruct(table string, structName string) {
 	db := connectMysql()
 	var results []*Result
-	db.Raw(fmt.Sprintf("describe %s", table)).Scan(&results)
+	if err := db.Select(&results, fmt.Sprintf("describe %s", table)); err != nil {
+		panic(err)
+	}
 	for _, v := range results {
 		field := v.Field
 		name := Name(field)       // 表字段 aa_bb  字段名 AaBb
@@ -90,7 +88,9 @@ func GenStruct(table string, structName string) {
 func GenProtoMessage(table string, messageName string) {
 	db := connectMysql()
 	var results []*Result
-	db.Raw(fmt.Sprintf("describe %s", table)).Scan(&results)
+	if err := db.Select(&results, fmt.Sprintf("describe %s", table)); err != nil {
+		panic(err)
+	}
 	for _, v := range results {
 		v.MessageField = TFName(v.Field)
 		v.Type = getMessageType(v.Type)

@@ -1,7 +1,6 @@
 Name: exchange-api
 Host: 127.0.0.1
 Port: 8890
-Prefix: "/exchange"
 JWT:
   AccessSecret: "!@#$mscoin"
   AccessExpire: 604800

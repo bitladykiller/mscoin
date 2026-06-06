@@ -28,6 +28,7 @@ The compose file is also self-contained now:
 - infrastructure services share the explicit `mscoin-network`
 - stateful services use named volumes instead of machine-specific host paths
 - Redis no longer depends on an external `redis.conf` that was not present in the repository
+- Kafka now uses `confluentinc/cp-kafka` with a dedicated `cp-zookeeper` dependency in Compose
 
 ## Build Examples
 
@@ -52,3 +53,21 @@ The available service Dockerfiles are:
 - `Dockerfile_exchange`
 - `Dockerfile_exchange-api`
 - `Dockerfile_jobcenter`
+
+## Code Generation
+
+This repository is being aligned back to a standard `go-zero` generation flow.
+
+During the migration, generated output is written to the staging directory
+`/private/tmp/mscoin-codegen` by default instead of overwriting service
+directories in place.
+
+Use the documented entrypoints:
+
+```bash
+make codegen-preflight
+make gen-dry-run
+```
+
+Detailed conventions, tool versions, and generation commands live in
+`docs/codegen.md`.

@@ -1,12 +1,11 @@
 package svc
 
 import (
-	"github.com/zeromicro/go-zero/core/stores/cache"
-	"github.com/zeromicro/go-zero/core/stores/redis"
 	"github.com/zeromicro/go-zero/zrpc"
 	"grpc-common/exchange/eclient"
 	"grpc-common/market/mclient"
 	"mscoin-common/msdb"
+	"mscoin-common/redisx"
 	"ucenter/internal/config"
 	"ucenter/internal/consumer"
 	"ucenter/internal/database"
@@ -14,7 +13,7 @@ import (
 
 type ServiceContext struct {
 	Config         config.Config
-	Cache          cache.Cache
+	Cache          *redisx.Client
 	Db             *msdb.MsDB
 	MarketRpc      mclient.Market
 	KafkaCli       *database.KafkaClient
@@ -22,23 +21,15 @@ type ServiceContext struct {
 }
 
 func NewServiceContext(c config.Config) *ServiceContext {
-	redisCache := cache.New(
-		c.CacheRedis,
-		nil,
-		cache.NewStat("mscoin"),
-		nil,
-		func(o *cache.Options) {})
+	redisCache := redisx.New(c.CacheRedis)
 	mysql := database.ConnMysql(c.Mysql.DataSource)
-	cli := database.NewKafkaClient(c.Kafka)
-	cli.StartRead("add-exchange-order")
+	cli := database.NewKafkaClient(c.Kafka).StartRead("add-exchange-order")
 	order := eclient.NewOrder(zrpc.MustNewClient(c.ExchangeRpc))
-	conf := c.CacheRedis[0].RedisConf
-	newRedis := redis.MustNewRedis(conf)
-	go consumer.ExchangeOrderAdd(newRedis, cli, order, mysql)
+	go consumer.ExchangeOrderAdd(redisCache, cli, order, mysql)
 	completeCli := cli.StartReadNew("exchange_order_complete_update_success")
-	go consumer.ExchangeOrderComplete(newRedis, completeCli, mysql)
+	go consumer.ExchangeOrderComplete(redisCache, completeCli, mysql)
 	btCli := cli.StartReadNew("BTC_TRANSACTION")
-	go consumer.BitCoinTransaction(newRedis, btCli, mysql)
+	go consumer.BitCoinTransaction(redisCache, btCli, mysql)
 	withdrawCli := cli.StartReadNew("withdraw")
 	go consumer.WithdrawConsumer(withdrawCli, mysql, c.Bitcoin.Address)
 	return &ServiceContext{

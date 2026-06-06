@@ -5,16 +5,16 @@ import (
 	"exchange/internal/consumer"
 	"exchange/internal/database"
 	"exchange/internal/processor"
-	"github.com/zeromicro/go-zero/core/stores/cache"
 	"github.com/zeromicro/go-zero/zrpc"
 	"grpc-common/market/mclient"
 	"grpc-common/ucenter/ucclient"
 	"mscoin-common/msdb"
+	"mscoin-common/redisx"
 )
 
 type ServiceContext struct {
 	Config      config.Config
-	Cache       cache.Cache
+	Cache       *redisx.Client
 	Db          *msdb.MsDB
 	MongoClient *database.MongoClient
 	MemberRpc   ucclient.Member
@@ -31,18 +31,12 @@ func (sc *ServiceContext) init() {
 }
 
 func NewServiceContext(c config.Config) *ServiceContext {
-	redisCache := cache.New(
-		c.CacheRedis,
-		nil,
-		cache.NewStat("market"),
-		nil,
-		func(o *cache.Options) {})
 	kafkaClient := database.NewKafkaClient(c.Kafka)
 	client, _ := zrpc.NewClient(c.UCenterRpc)
 	newClient, _ := zrpc.NewClient(c.MarketRpc)
 	s := &ServiceContext{
 		Config:      c,
-		Cache:       redisCache,
+		Cache:       redisx.New(c.CacheRedis),
 		Db:          database.ConnMysql(c.Mysql),
 		MongoClient: database.ConnectMongo(c.Mongo),
 		MemberRpc:   ucclient.NewMember(client),

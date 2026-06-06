@@ -1,13 +1,17 @@
 package msdb
 
-import "gorm.io/gorm"
+import (
+	"database/sql"
+	"errors"
+	"github.com/jmoiron/sqlx"
+)
 
-type DbConn interface {
-	Begin()
-	Rollback()
-	Commit()
-}
+type DbConn = sqlx.ExtContext
 
 type MsDB struct {
-	Conn *gorm.DB
+	Conn *sqlx.DB
+}
+
+func IsNotFound(err error) bool {
+	return errors.Is(err, sql.ErrNoRows)
 }
