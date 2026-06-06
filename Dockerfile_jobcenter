@@ -1,0 +1,34 @@
+# Builds and packages the jobcenter service with its production configuration.
+FROM golang:1.20 AS builder
+
+WORKDIR /src
+
+ENV CGO_ENABLED=0 \
+    GO111MODULE=on \
+    GOOS=linux
+
+COPY go.work go.work.sum ./
+COPY exchange/go.mod ./exchange/go.mod
+COPY exchange-api/go.mod ./exchange-api/go.mod
+COPY grpc-common/go.mod ./grpc-common/go.mod
+COPY jobcenter/go.mod jobcenter/go.sum ./jobcenter/
+COPY market/go.mod market/go.sum ./market/
+COPY market-api/go.mod market-api/go.sum ./market-api/
+COPY mscoin-common/go.mod mscoin-common/go.sum ./mscoin-common/
+COPY ucenter/go.mod ucenter/go.sum ./ucenter/
+COPY ucenter-api/go.mod ucenter-api/go.sum ./ucenter-api/
+
+RUN go mod download
+
+COPY . .
+
+RUN go build -trimpath -ldflags="-s -w" -o /out/jobcenter ./jobcenter/main.go
+
+FROM gcr.io/distroless/static-debian12:nonroot
+
+WORKDIR /app
+
+COPY --from=builder /out/jobcenter /app/jobcenter
+COPY --from=builder /src/jobcenter/etc/conf-prod.yaml /app/conf.yaml
+
+ENTRYPOINT ["/app/jobcenter", "-f", "/app/conf.yaml"]
