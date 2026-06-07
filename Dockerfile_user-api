@@ -31,6 +31,4 @@ WORKDIR /app
 COPY --from=builder /out/user-api /app/user-api
 COPY --from=builder /src/ucenter-api/etc/conf-prod.yaml /app/conf.yaml
 
-EXPOSE 8888
-
 ENTRYPOINT ["/app/user-api", "-f", "/app/conf.yaml"]

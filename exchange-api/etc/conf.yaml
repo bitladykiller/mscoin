@@ -1,5 +1,5 @@
 Name: exchange-api
-Host: 127.0.0.1
+Host: 0.0.0.0
 Port: 8890
 JWT:
   AccessSecret: "!@#$mscoin"
@@ -7,10 +7,10 @@ JWT:
 ExchangeRpc:
   Etcd:
     Hosts:
-      - 127.0.0.1:2379
+      - etcd:2379
     Key: exchange.rpc
 Kafka:
-  Addr: localhost:9092
+  Addr: kafka:29092
   WriteCap: 100
   ReadCap: 100
   ConsumerGroup: "kline1m-thumb-consumer"

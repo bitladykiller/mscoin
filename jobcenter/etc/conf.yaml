@@ -3,23 +3,23 @@ Okx:
   SecretKey: "004148A48D9335E147963C6F5B9C4E63"
   Pass: "Mszlu!@#$56789"
   Host: "https://www.okx.com"
-  Proxy: "http://localhost:10809"
+  Proxy: "http://proxy:10809"
 Mongo:
-  Url: "mongodb://localhost:27018"
+  Url: "mongodb://mongo:27017"
   Username: "root"
   Password: "root123456"
   DataBase: "mscoin"
 Kafka:
-  Addr: localhost:9092
+  Addr: kafka:29092
   WriteCap: 100
   ReadCap: 100
 CacheRedis:
-  - Host: 127.0.0.1:6379
+  - Host: redis:6379
     Type: node
 UCenterRpc:
   Etcd:
     Hosts:
-      - 127.0.0.1:2379
+      - etcd:2379
     Key: ucenter.rpc
 Bitcoin:
-  Address: http://127.0.0.1:18332
+  Address: http://bitcoin:18332

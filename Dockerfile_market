@@ -31,6 +31,4 @@ WORKDIR /app
 COPY --from=builder /out/market /app/market
 COPY --from=builder /src/market/etc/conf-prod.yaml /app/conf.yaml
 
-EXPOSE 8082
-
 ENTRYPOINT ["/app/market", "-f", "/app/conf.yaml"]

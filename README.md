@@ -19,16 +19,43 @@ Each service Dockerfile:
 
 ## Docker Compose Network
 
-`docker-compose.yml` now declares an explicit user-defined bridge network named `mscoin-network`.
+`docker-compose.yml` declares an explicit user-defined bridge network named
+`mscoin-network`.
 
-That keeps the service-to-service DNS and isolation explicit instead of relying on Compose's implicit default network.
+The current Compose rule is internal-network-only:
 
-The compose file is also self-contained now:
-
-- infrastructure services share the explicit `mscoin-network`
+- services communicate through Docker DNS on `mscoin-network`
+- no service publishes host ports with `ports:`
+- all infrastructure and business microservices are declared in `docker-compose.yml`
 - stateful services use named volumes instead of machine-specific host paths
-- Redis no longer depends on an external `redis.conf` that was not present in the repository
-- Kafka now uses `confluentinc/cp-kafka` with a dedicated `cp-zookeeper` dependency in Compose
+- Kafka is configured with an internal-only listener `kafka:29092`
+- supporting external dependencies are also reachable by service DNS names such as
+  `bitcoin:18332` and `proxy:10809`
+
+This layout is closer to Kubernetes service-to-service networking because it
+does not rely on host port publishing for inter-service access.
+
+Business services currently included in Compose:
+
+- `ucenter`
+- `market`
+- `exchange`
+- `ucenter-api`
+- `market-api`
+- `exchange-api`
+- `jobcenter`
+
+Supporting services currently included in Compose:
+
+- `mysql`
+- `redis`
+- `etcd`
+- `mongo`
+- `zookeeper`
+- `kafka`
+- `kafdrop`
+- `bitcoin`
+- `proxy`
 
 ## Build Examples
 
