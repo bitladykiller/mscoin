@@ -9,6 +9,7 @@ import (
 
 	"grpc-common/ucenter/types/register"
 	"mscoin-common/tools"
+	"ucenter/internal/svc"
 )
 
 type SendCodeLogic struct {

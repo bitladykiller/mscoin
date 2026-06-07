@@ -5,6 +5,7 @@ import (
 	"errors"
 
 	"grpc-common/ucenter/types/register"
+	"ucenter/internal/svc"
 )
 
 type RegisterByPhoneLogic struct {
